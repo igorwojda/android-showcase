@@ -1,16 +1,20 @@
 name: Set up Gradle build
-description: JDK from the runner image plus Gradle with its Gradle User Home and build cache restored. Use after actions/checkout.
+description: >-
+  JDK from the runner image, plus Gradle with its Gradle User Home and build cache restored.
+  Use after actions/checkout.
 
 runs:
   using: composite
   steps:
-    # Temurin is preinstalled on GitHub-hosted Ubuntu images, so this resolves from the tool cache instead of downloading
+    # Temurin is preinstalled on GitHub-hosted Ubuntu images:
+    # it resolves from the tool cache instead of downloading
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
         java-version: 17
         distribution: temurin
 
-    # Restores dependencies, wrapper and the local build cache on every branch; only main saves them (setup-gradle default)
+    # Restores dependencies, wrapper and the local build cache on every branch.
+    # Only main saves them (setup-gradle default).
     - name: Set up Gradle
       uses: gradle/actions/setup-gradle@v6

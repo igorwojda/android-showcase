@@ -15,7 +15,8 @@ permissions:
   contents: read
 
 jobs:
-  # Docs-only pull requests skip the jobs below with `if:` (a skipped job still reports its required check).
+  # Docs-only pull requests skip the jobs below with `if:`.
+  # A skipped job still reports its required check.
   # Runs on pull requests only: on push it is skipped, its output is empty and every job runs.
   changes:
     name: Detect code changes
