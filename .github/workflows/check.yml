@@ -11,24 +11,40 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
+  # Docs-only pull requests skip the jobs below with `if:`.
+  # A skipped job still reports its required check.
+  # Runs on pull requests only: on push it is skipped, its output is empty and every job runs.
+  changes:
+    name: Detect code changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - id: diff
+        uses: igorwojda/gha-detect-code-changes@v1
+
   build-debug:
-    runs-on: ubuntu-latest
+    name: build-debug
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-24.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          java-version: 17
-          distribution: 'zulu'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up Gradle build
+        uses: ./.github/actions/setup-gradle-build
 
       - name: Build App
-        run: ./gradlew :app:assembleDebug --no-build-cache
+        run: ./gradlew :app:assembleDebug
 
       - uses: actions/upload-artifact@v7
         with:
@@ -36,19 +52,16 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
 
   android-lint:
-    runs-on: ubuntu-latest
+    name: android-lint
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-24.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          java-version: 17
-          distribution: 'zulu'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up Gradle build
+        uses: ./.github/actions/setup-gradle-build
 
       - name: lintDebug
         run: ./gradlew lint
@@ -63,19 +76,16 @@ jobs:
             library/*/build/reports/lint-results*.html
 
   detekt:
-    runs-on: ubuntu-latest
+    name: detekt
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-24.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          java-version: 17
-          distribution: 'zulu'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up Gradle build
+        uses: ./.github/actions/setup-gradle-build
 
       - name: detekt
         run: ./gradlew detektCheck
@@ -92,22 +102,19 @@ jobs:
             konsist-test/build/reports/detekt/detekt.*
 
   konsist:
-    runs-on: ubuntu-latest
+    name: konsist
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-24.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          java-version: 17
-          distribution: 'zulu'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up Gradle build
+        uses: ./.github/actions/setup-gradle-build
 
       - name: konsist
-        run: ./gradlew konsist-test:test --rerun-tasks
+        run: ./gradlew konsist-test:test --rerun
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -116,19 +123,16 @@ jobs:
           path: ./konsist-test/build/reports/*
 
   spotless:
-    runs-on: ubuntu-latest
+    name: spotless
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-24.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          java-version: 17
-          distribution: 'zulu'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up Gradle build
+        uses: ./.github/actions/setup-gradle-build
 
       - name: spotlessCheck
         run: ./gradlew spotlessCheck
@@ -175,19 +179,16 @@ jobs:
   #          path: ./**/build/reports/androidTests/
 
   unit-test:
-    runs-on: ubuntu-latest
+    name: unit-test
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-24.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          java-version: 17
-          distribution: 'zulu'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Set up Gradle build
+        uses: ./.github/actions/setup-gradle-build
 
       - name: unitTest
         run: ./gradlew test -x konsist-test:test
