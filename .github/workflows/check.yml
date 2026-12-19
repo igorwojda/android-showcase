@@ -21,7 +21,7 @@ jobs:
   changes:
     name: Detect code changes
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: read
@@ -35,7 +35,7 @@ jobs:
     name: build-debug
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -55,7 +55,7 @@ jobs:
     name: android-lint
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -79,7 +79,7 @@ jobs:
     name: detekt
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -105,7 +105,7 @@ jobs:
     name: konsist
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -126,7 +126,7 @@ jobs:
     name: spotless
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
@@ -182,7 +182,7 @@ jobs:
     name: unit-test
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: checkout
         uses: actions/checkout@v7
