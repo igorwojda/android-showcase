@@ -11,7 +11,7 @@ runs:
     - name: Set up JDK
       uses: actions/setup-java@v6
       with:
-        java-version: 17
+        java-version: 25
         distribution: temurin
 
     # Restores dependencies, wrapper and the local build cache on every branch.
